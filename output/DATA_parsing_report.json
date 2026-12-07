@@ -1,0 +1,28 @@
+{
+  "source_file": "DATA.CSV.csv",
+  "output_csv": "output\\standardized_DATA.CSV.csv",
+  "total_records_detected": 6362620,
+  "successfully_mapped_rows": 6362620,
+  "rows_with_unknown_direction": 0,
+  "records_rejected": 0,
+  "is_fraud_positive_count": 8213,
+  "is_flagged_fraud_positive_count": 16,
+  "mapped_columns": {
+    "amount": "amount",
+    "type": "transaction_type / payment_method / description",
+    "nameDest": "counterparty_id",
+    "isFraud": "is_fraud (retained per request)",
+    "isFlaggedFraud": "is_flagged_fraud (retained per request)"
+  },
+  "excluded_columns": [
+    "step",
+    "nameOrig",
+    "oldbalanceOrg",
+    "newbalanceOrig",
+    "oldbalanceDest",
+    "newbalanceDest"
+  ],
+  "notes_and_reasons": {
+    "missing_calendar_timestamp_step_only": 6362620
+  }
+}

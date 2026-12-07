@@ -1,0 +1,66 @@
+{
+  "dataset": "output/standardized_DATA.CSV.csv",
+  "total_rows": 6362620,
+  "train_rows_90pct": 5726358,
+  "test_rows_10pct": 636262,
+  "train_fraud_positives": 7392,
+  "test_fraud_positives": 821,
+  "model_type": "HistGradientBoostingClassifier (class_weight='balanced')",
+  "features": [
+    "amount",
+    "log_amount",
+    "is_round_amount",
+    "is_high_amount",
+    "is_debit",
+    "is_credit",
+    "method_bank_transfer",
+    "method_cash_out",
+    "method_cash_in",
+    "method_payment",
+    "method_debit",
+    "method_upi",
+    "dest_is_customer",
+    "dest_is_merchant"
+  ],
+  "training_seconds": 158.92,
+  "test_metrics": {
+    "roc_auc": 0.9143,
+    "pr_auc": 0.1869,
+    "precision_at_0.5": 0.0067,
+    "recall_at_0.5": 0.7893,
+    "f1_at_0.5": 0.0132,
+    "confusion_matrix": {
+      "tn": 538854,
+      "fp": 96587,
+      "fn": 173,
+      "tp": 648
+    }
+  },
+  "classification_report": {
+    "Legitimate": {
+      "precision": 0.99967905132767,
+      "recall": 0.8480000503587273,
+      "f1-score": 0.9176137621459248,
+      "support": 635441.0
+    },
+    "Fraud": {
+      "precision": 0.0066642669820537875,
+      "recall": 0.7892813641900122,
+      "f1-score": 0.01321693726034103,
+      "support": 821.0
+    },
+    "accuracy": 0.8479242827640185,
+    "macro avg": {
+      "precision": 0.5031716591548618,
+      "recall": 0.8186407072743698,
+      "f1-score": 0.4654153497031329,
+      "support": 636262.0
+    },
+    "weighted avg": {
+      "precision": 0.9983977157490127,
+      "recall": 0.8479242827640185,
+      "f1-score": 0.9164467746577027,
+      "support": 636262.0
+    }
+  }
+}

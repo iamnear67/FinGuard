@@ -1,0 +1,1618 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FinGuard – Intelligent Financial Fraud Detection</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Chart.js for Interactive Financial Analytics -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            navy: {
+              950: '#040812',
+              900: '#091022',
+              850: '#0E172E',
+              800: '#13203E',
+              700: '#1D2F59',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    body {
+      background-color: #040812;
+      color: #f1f5f9;
+      font-family: 'Inter', sans-serif;
+      overflow-x: hidden;
+    }
+
+    .cyber-grid {
+      background-image: 
+        linear-gradient(to right, rgba(30, 58, 138, 0.08) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(30, 58, 138, 0.08) 1px, transparent 1px);
+      background-size: 32px 32px;
+    }
+
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #091022; }
+    ::-webkit-scrollbar-thumb { background: #1e293b; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #334155; }
+
+    .glow-cyan { box-shadow: 0 0 24px -6px rgba(6, 182, 212, 0.35); }
+    .glow-crimson { box-shadow: 0 0 24px -6px rgba(244, 63, 94, 0.35); }
+    .glow-emerald { box-shadow: 0 0 24px -6px rgba(16, 185, 129, 0.3); }
+
+    .gauge-arc {
+      transition: stroke-dashoffset 0.7s cubic-bezier(0.22, 1, 0.36, 1), stroke 0.4s ease;
+    }
+
+    @keyframes pulse-ring {
+      0% { transform: scale(0.95); opacity: 0.8; }
+      70% { transform: scale(1.25); opacity: 0; }
+      100% { transform: scale(1.25); opacity: 0; }
+    }
+    .pulse-dot::before {
+      content: '';
+      position: absolute;
+      inset: -3px;
+      border-radius: 0;
+      background: inherit;
+      animation: pulse-ring 1.8s infinite;
+    }
+
+    *, *::before, *::after {
+      border-radius: 0 !important;
+      border-color: #000000 !important;
+      outline-color: #000000 !important;
+    }
+
+    html.light body {
+      background-color: #f8fafc !important;
+      color: #0f172a !important;
+    }
+    html.light .cyber-grid {
+      background-image:
+        linear-gradient(to right, rgba(0, 0, 0, 0.05) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(0, 0, 0, 0.05) 1px, transparent 1px);
+    }
+    html.light .bg-navy-900\/95,
+    html.light .bg-navy-900\/90,
+    html.light .bg-navy-900\/50,
+    html.light .bg-navy-900,
+    html.light .bg-navy-850\/95 {
+      background-color: #ffffff !important;
+    }
+    html.light .bg-navy-950,
+    html.light .bg-navy-950\/90,
+    html.light .bg-navy-950\/80,
+    html.light .bg-navy-950\/60,
+    html.light .bg-slate-900,
+    html.light .bg-slate-800,
+    html.light .bg-slate-800\/80 {
+      background-color: #f1f5f9 !important;
+    }
+    html.light .text-white,
+    html.light .text-slate-100,
+    html.light .text-slate-200 {
+      color: #0f172a !important;
+    }
+    html.light .text-slate-300,
+    html.light .text-slate-400,
+    html.light .text-slate-500 {
+      color: #334155 !important;
+    }
+    html.light .text-cyan-300,
+    html.light .text-cyan-400 {
+      color: #0369a1 !important;
+    }
+    html.light .text-emerald-300,
+    html.light .text-emerald-400 {
+      color: #047857 !important;
+    }
+    html.light .text-rose-300,
+    html.light .text-rose-400 {
+      color: #be123c !important;
+    }
+    html.light .text-amber-300,
+    html.light .text-amber-400 {
+      color: #b45309 !important;
+    }
+  </style>
+</head>
+<body class="cyber-grid min-h-screen flex flex-col lg:flex-row selection:bg-cyan-500/30 selection:text-cyan-200">
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+  <!-- Mobile Top Header -->
+  <header class="lg:hidden sticky top-0 z-30 bg-navy-900/95 backdrop-blur-md border-b border-slate-800/80 px-4 py-3 flex items-center justify-between">
+    <div class="flex items-center gap-2.5">
+      <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-cyan-400 to-blue-600 flex items-center justify-center shadow-lg shadow-cyan-500/20">
+        <i data-lucide="shield-check" class="w-5 h-5 text-navy-950 stroke-[2.5]"></i>
+      </div>
+      <div>
+        <span class="font-bold text-white tracking-tight text-lg">FinGuard</span>
+        <span class="text-[10px] font-mono uppercase tracking-widest text-cyan-400 block -mt-1">AI Fraud Shield</span>
+      </div>
+    </div>
+    <div class="flex items-center gap-2">
+      <button onclick="toggleAssistantDrawer()" class="p-2.5 rounded-xl bg-cyan-500/10 border border-cyan-500/30 text-cyan-300 relative" aria-label="Open AI Safety Assistant">
+        <i data-lucide="bot" class="w-5 h-5"></i>
+      </button>
+      <button id="mobile-menu-btn" onclick="toggleMobileSidebar()" class="p-2.5 rounded-xl bg-slate-800/80 border border-slate-700 text-slate-200" aria-label="Toggle Menu">
+        <i data-lucide="menu" class="w-5 h-5"></i>
+      </button>
+    </div>
+  </header>
+
+  <!-- Sidebar Navigation -->
+  <aside id="sidebar" class="fixed inset-y-0 left-0 z-40 w-72 bg-navy-900/95 backdrop-blur-xl border-r border-slate-800/80 flex flex-col justify-between transform -translate-x-full lg:translate-x-0 lg:static transition-transform duration-300 ease-out">
+    <div>
+      <!-- Brand Header -->
+      <div class="p-6 border-b border-slate-800/80 flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-cyan-400 via-teal-400 to-blue-600 flex items-center justify-center shadow-lg shadow-cyan-500/25">
+            <i data-lucide="shield-alert" class="w-6 h-6 text-navy-950 stroke-[2.5]"></i>
+          </div>
+          <div>
+            <h1 class="font-extrabold text-xl tracking-tight text-white flex items-center gap-1.5">
+              FinGuard
+              <span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">ML+AI</span>
+            </h1>
+            <p class="text-xs text-slate-400">Intelligent Fraud Detection</p>
+          </div>
+        </div>
+        <button onclick="toggleMobileSidebar()" class="lg:hidden p-1.5 rounded-lg text-slate-400 hover:text-white">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <!-- Live Protection Status Banner -->
+      <div class="mx-4 mt-5 p-3.5 rounded-2xl bg-gradient-to-r from-emerald-500/10 via-cyan-500/10 to-transparent border border-emerald-500/25">
+        <div class="flex items-center justify-between mb-1">
+          <span class="text-xs font-semibold text-emerald-300 flex items-center gap-2">
+            <span class="relative w-2 h-2 rounded-full bg-emerald-400 pulse-dot"></span>
+            <span id="ml-status-label">Hybrid AI Engine Active</span>
+          </span>
+          <span class="text-[11px] font-mono text-slate-400">14ms</span>
+        </div>
+        <p class="text-[11px] text-slate-400 leading-relaxed">
+          PaySim ML classifier & real-time behavioral anomaly scoring enabled.
+        </p>
+      </div>
+
+      <!-- Navigation Links -->
+      <nav class="p-4 space-y-1.5 mt-2">
+        <button onclick="switchTab('dashboard')" data-tab="dashboard" class="nav-btn w-full flex items-center justify-between px-4 py-3 rounded-xl text-sm font-medium transition-all bg-cyan-500/15 text-cyan-300 border border-cyan-500/30 shadow-sm">
+          <span class="flex items-center gap-3">
+            <i data-lucide="layout-dashboard" class="w-4 h-4"></i>
+            Dashboard & Analytics
+          </span>
+        </button>
+
+        <button onclick="switchTab('monitor')" data-tab="monitor" class="nav-btn w-full flex items-center justify-between px-4 py-3 rounded-xl text-sm font-medium text-slate-400 hover:text-slate-100 hover:bg-slate-800/60 border border-transparent transition-all">
+          <span class="flex items-center gap-3">
+            <i data-lucide="scan-line" class="w-4 h-4"></i>
+            Transaction Monitor
+          </span>
+          <span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-slate-800 text-slate-300">LIVE</span>
+        </button>
+
+        <button onclick="switchTab('alerts')" data-tab="alerts" class="nav-btn w-full flex items-center justify-between px-4 py-3 rounded-xl text-sm font-medium text-slate-400 hover:text-slate-100 hover:bg-slate-800/60 border border-transparent transition-all">
+          <span class="flex items-center gap-3">
+            <i data-lucide="bell-ring" class="w-4 h-4"></i>
+            Smart Alerts Center
+          </span>
+          <span id="sidebar-alert-badge" class="text-[11px] font-mono font-bold px-2 py-0.5 rounded-full bg-rose-500/20 text-rose-300 border border-rose-500/40">0</span>
+        </button>
+
+        <button onclick="switchTab('merchant')" data-tab="merchant" class="nav-btn w-full flex items-center justify-between px-4 py-3 rounded-xl text-sm font-medium text-slate-400 hover:text-slate-100 hover:bg-slate-800/60 border border-transparent transition-all">
+          <span class="flex items-center gap-3">
+            <i data-lucide="badge-check" class="w-4 h-4 text-emerald-400"></i>
+            Verify Merchant
+          </span>
+        </button>
+
+        <button onclick="switchTab('assistant')" data-tab="assistant" class="nav-btn w-full flex items-center justify-between px-4 py-3 rounded-xl text-sm font-medium text-slate-400 hover:text-slate-100 hover:bg-slate-800/60 border border-transparent transition-all">
+          <span class="flex items-center gap-3">
+            <i data-lucide="sparkles" class="w-4 h-4 text-cyan-400"></i>
+            AI Safety Assistant
+          </span>
+        </button>
+      </nav>
+    </div>
+
+    <!-- Bottom Controls & Currency Toggle -->
+    <div class="p-4 border-t border-slate-800/80 space-y-3">
+      <div class="flex items-center justify-between px-3 py-2 rounded-xl bg-navy-950/80 border border-slate-800">
+        <span class="text-xs text-slate-400">Theme</span>
+        <div class="flex rounded-lg bg-slate-900 p-0.5 border border-slate-800">
+          <button id="theme-dark" onclick="setTheme('dark')" class="px-2.5 py-1 text-xs font-mono font-semibold bg-cyan-500/20 text-cyan-300 transition">Dark</button>
+          <button id="theme-light" onclick="setTheme('light')" class="px-2.5 py-1 text-xs font-mono font-semibold text-slate-400 hover:text-white transition">Light</button>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-between px-3 py-2 rounded-xl bg-navy-950/80 border border-slate-800">
+        <span class="text-xs text-slate-400">Display Currency</span>
+        <div class="flex rounded-lg bg-slate-900 p-0.5 border border-slate-800">
+          <button id="curr-inr" onclick="setCurrency('INR')" class="px-2.5 py-1 text-xs font-mono font-semibold rounded-md bg-cyan-500/20 text-cyan-300 transition">₹ INR</button>
+          <button id="curr-usd" onclick="setCurrency('USD')" class="px-2.5 py-1 text-xs font-mono font-semibold rounded-md text-slate-400 hover:text-white transition">$ USD</button>
+        </div>
+      </div>
+
+      <button onclick="simulateLiveTransaction()" class="w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-navy-950 font-semibold text-xs flex items-center justify-center gap-2 shadow-lg shadow-cyan-500/20 transition active:scale-[0.99]">
+        <i data-lucide="zap" class="w-4 h-4 fill-current"></i>
+        Simulate Incoming TXN
+      </button>
+    </div>
+  </aside>
+
+  <!-- Main Content Area -->
+  <main class="flex-1 min-w-0 flex flex-col">
+    <!-- Top Desktop Utility Bar -->
+    <div class="hidden lg:flex items-center justify-between px-8 py-4 border-b border-slate-800/80 bg-navy-900/50 backdrop-blur-md sticky top-0 z-20">
+      <div>
+        <h2 id="page-title" class="text-lg font-bold text-white tracking-tight">Financial Security & Analytics Overview</h2>
+        <p id="page-subtitle" class="text-xs text-slate-400">Real-time ML & behavioral anomaly telemetry across active payment rails</p>
+      </div>
+      <div class="flex items-center gap-3">
+        <button onclick="runPatternScan()" class="px-3.5 py-2 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/35 text-xs font-semibold text-emerald-300 flex items-center gap-2 transition">
+          <i data-lucide="radar" class="w-3.5 h-3.5"></i>
+          Scan All Patterns (1 Groq Call)
+        </button>
+        <button onclick="loadSampleBatch()" class="px-3.5 py-2 rounded-xl bg-slate-800/80 hover:bg-slate-800 border border-slate-700/80 text-xs font-medium text-slate-200 flex items-center gap-2 transition">
+          <i data-lucide="database" class="w-3.5 h-3.5 text-cyan-400"></i>
+          Load Sample Batch (+5 TXNs)
+        </button>
+        <button onclick="toggleAssistantDrawer()" class="px-3.5 py-2 rounded-xl bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-500/35 text-xs font-semibold text-cyan-300 flex items-center gap-2 transition glow-cyan">
+          <i data-lucide="bot" class="w-4 h-4"></i>
+          Ask FinGuard AI
+        </button>
+        <button id="auth-desktop-btn" onclick="handleAuthButtonClick()" class="px-3.5 py-2 bg-slate-800 hover:bg-slate-700 border text-xs font-semibold text-white flex items-center gap-2 transition">
+          <i data-lucide="user" class="w-3.5 h-3.5 text-cyan-400"></i>
+          <span>Login / Sign Up</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Quick Action Bar -->
+    <div class="lg:hidden flex flex-wrap items-center gap-2 px-4 py-2.5 border-b border-slate-800/80 bg-navy-900/80">
+      <button onclick="runPatternScan()" class="flex-1 min-w-[110px] px-3 py-2 bg-emerald-500/15 border text-[11px] font-semibold text-emerald-300 flex items-center justify-center gap-1.5">
+        <i data-lucide="radar" class="w-3.5 h-3.5"></i>
+        Scan Patterns
+      </button>
+      <button onclick="switchTab('monitor')" class="px-3 py-2 bg-cyan-500/15 border text-[11px] font-semibold text-cyan-300 flex items-center gap-1.5">
+        <i data-lucide="upload-cloud" class="w-3.5 h-3.5"></i>
+        Upload
+      </button>
+      <button onclick="setTheme(document.documentElement.classList.contains('light') ? 'dark' : 'light')" class="px-3 py-2 bg-slate-800 border text-[11px] font-mono text-slate-200">
+        Theme
+      </button>
+      <button id="auth-mobile-btn" onclick="handleAuthButtonClick()" class="px-3 py-2 bg-slate-800 border text-[11px] font-semibold text-white">
+        Login
+      </button>
+    </div>
+
+    <!-- Views Container -->
+    <div class="p-4 sm:p-6 lg:p-8 max-w-[1600px] w-full mx-auto space-y-6 flex-1">
+
+      <!-- ========================================================= -->
+      <!-- VIEW 1: DASHBOARD & ANALYTICS                             -->
+      <!-- ========================================================= -->
+      <section id="view-dashboard" class="space-y-6">
+        <!-- KPI Summary Cards -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+          <div class="p-5 rounded-2xl bg-navy-900/90 border border-slate-800/90 hover:border-slate-700 transition relative overflow-hidden">
+            <div class="flex items-center justify-between mb-3">
+              <span class="text-xs font-medium uppercase tracking-wider text-slate-400">Monitored Volume</span>
+              <div class="w-9 h-9 rounded-xl bg-cyan-500/10 border border-cyan-500/25 flex items-center justify-center text-cyan-400">
+                <i data-lucide="activity" class="w-4 h-4"></i>
+              </div>
+            </div>
+            <div id="kpi-volume" class="text-2xl sm:text-3xl font-bold font-mono text-white tracking-tight">₹0</div>
+            <div class="mt-2 flex items-center gap-2 text-xs text-slate-400">
+              <span id="kpi-total-count" class="text-cyan-400 font-mono font-semibold">0</span> transactions analyzed
+            </div>
+          </div>
+
+          <div class="p-5 rounded-2xl bg-navy-900/90 border border-slate-800/90 hover:border-rose-500/40 transition relative overflow-hidden">
+            <div class="flex items-center justify-between mb-3">
+              <span class="text-xs font-medium uppercase tracking-wider text-slate-400">Flagged Suspicious</span>
+              <div class="w-9 h-9 rounded-xl bg-rose-500/10 border border-rose-500/25 flex items-center justify-center text-rose-400">
+                <i data-lucide="alert-triangle" class="w-4 h-4"></i>
+              </div>
+            </div>
+            <div id="kpi-flagged" class="text-2xl sm:text-3xl font-bold font-mono text-rose-400 tracking-tight">0</div>
+            <div class="mt-2 flex items-center gap-2 text-xs text-slate-400">
+              <span id="kpi-high-risk" class="text-rose-300 font-mono font-semibold">0 High</span> • <span id="kpi-med-risk" class="text-amber-300 font-mono font-semibold">0 Med</span>
+            </div>
+          </div>
+
+          <div class="p-5 rounded-2xl bg-navy-900/90 border border-slate-800/90 hover:border-amber-500/40 transition relative overflow-hidden">
+            <div class="flex items-center justify-between mb-3">
+              <span class="text-xs font-medium uppercase tracking-wider text-slate-400">Avg Risk Index</span>
+              <div class="w-9 h-9 rounded-xl bg-amber-500/10 border border-amber-500/25 flex items-center justify-center text-amber-400">
+                <i data-lucide="gauge" class="w-4 h-4"></i>
+              </div>
+            </div>
+            <div class="flex items-baseline gap-1.5">
+              <span id="kpi-avg-risk" class="text-2xl sm:text-3xl font-bold font-mono text-amber-300 tracking-tight">0</span>
+              <span class="text-xs font-mono text-slate-500">/ 100</span>
+            </div>
+            <div class="mt-2 w-full bg-slate-800 h-1.5 rounded-full overflow-hidden">
+              <div id="kpi-avg-bar" class="h-full bg-gradient-to-r from-emerald-400 via-amber-400 to-rose-500 transition-all duration-500" style="width: 0%"></div>
+            </div>
+          </div>
+
+          <div class="p-5 rounded-2xl bg-navy-900/90 border border-slate-800/90 hover:border-emerald-500/40 transition relative overflow-hidden glow-emerald">
+            <div class="flex items-center justify-between mb-3">
+              <span class="text-xs font-medium uppercase tracking-wider text-slate-400">Prevented Fraud Loss</span>
+              <div class="w-9 h-9 rounded-xl bg-emerald-500/10 border border-emerald-500/25 flex items-center justify-center text-emerald-400">
+                <i data-lucide="shield-check" class="w-4 h-4"></i>
+              </div>
+            </div>
+            <div id="kpi-prevented" class="text-2xl sm:text-3xl font-bold font-mono text-emerald-400 tracking-tight">₹0</div>
+            <div class="mt-2 flex items-center gap-2 text-xs text-slate-400">
+              <span id="kpi-blocked-count" class="text-emerald-300 font-mono font-semibold">0</span> high-risk transfers blocked
+            </div>
+          </div>
+        </div>
+
+        <!-- Interactive Analytics Charts Grid -->
+        <div id="pattern-audit-banner" class="hidden p-5 rounded-2xl bg-navy-900/95 border border-cyan-500/35 space-y-2"></div>
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+          <div class="lg:col-span-6 p-5 rounded-2xl bg-navy-900/90 border border-slate-800/90 flex flex-col">
+            <div class="flex items-center justify-between mb-4">
+              <div>
+                <h3 class="text-sm font-semibold text-white">Fraud vs. Safe Transaction Velocity</h3>
+                <p class="text-xs text-slate-400">Hourly activity & anomaly spike timeline</p>
+              </div>
+              <span class="text-[11px] font-mono px-2.5 py-1 rounded-lg bg-slate-800 text-cyan-300 border border-slate-700">24H TELEMETRY</span>
+            </div>
+            <div class="relative h-60 w-full">
+              <canvas id="trendChart"></canvas>
+            </div>
+          </div>
+
+          <div class="lg:col-span-3 p-5 rounded-2xl bg-navy-900/90 border border-slate-800/90 flex flex-col">
+            <div class="mb-4">
+              <h3 class="text-sm font-semibold text-white">Risk Tier Distribution</h3>
+              <p class="text-xs text-slate-400">Low (0-29) • Med (30-69) • High (70+)</p>
+            </div>
+            <div class="relative h-60 w-full flex items-center justify-center">
+              <canvas id="distributionChart"></canvas>
+            </div>
+          </div>
+
+          <div class="lg:col-span-3 p-5 rounded-2xl bg-navy-900/90 border border-slate-800/90 flex flex-col">
+            <div class="mb-4">
+              <h3 class="text-sm font-semibold text-white">Risk by Payment Rail</h3>
+              <p class="text-xs text-slate-400">Flagged count across channels</p>
+            </div>
+            <div class="relative h-60 w-full">
+              <canvas id="channelChart"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <!-- Searchable & Filterable Transaction Ledger -->
+        <div class="rounded-2xl bg-navy-900/90 border border-slate-800/90 overflow-hidden">
+          <div class="p-5 border-b border-slate-800/80 flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div>
+              <h3 class="text-base font-semibold text-white flex items-center gap-2">
+                Live Transaction Intelligence Ledger
+                <span class="text-xs font-mono px-2 py-0.5 rounded-full bg-slate-800 text-slate-300" id="ledger-count-badge">0</span>
+              </h3>
+              <p class="text-xs text-slate-400">Click any transaction row to inspect AI risk breakdown or take security action</p>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2.5">
+              <div class="relative flex-1 sm:flex-initial">
+                <i data-lucide="search" class="w-4 h-4 text-slate-500 absolute left-3 top-1/2 -translate-y-1/2"></i>
+                <input id="ledger-search" oninput="renderLedger()" type="text" placeholder="Search ID, merchant, city..." class="w-full sm:w-56 pl-9 pr-3 py-2 rounded-xl bg-navy-950 border border-slate-800 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-cyan-500" />
+              </div>
+
+              <select id="ledger-risk-filter" onchange="renderLedger()" class="px-3 py-2 rounded-xl bg-navy-950 border border-slate-800 text-xs text-slate-200 focus:outline-none focus:border-cyan-500">
+                <option value="ALL">All Risk Levels</option>
+                <option value="HIGH">High Risk (70–100)</option>
+                <option value="MEDIUM">Medium Risk (30–69)</option>
+                <option value="LOW">Low Risk (0–29)</option>
+              </select>
+
+              <select id="ledger-method-filter" onchange="renderLedger()" class="px-3 py-2 rounded-xl bg-navy-950 border border-slate-800 text-xs text-slate-200 focus:outline-none focus:border-cyan-500">
+                <option value="ALL">All Channels</option>
+                <option value="UPI">UPI</option>
+                <option value="Credit Card">Credit Card</option>
+                <option value="NetBanking">NetBanking</option>
+                <option value="Wallet">Wallet</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="border-b border-slate-800/80 bg-navy-950/60 text-[11px] font-mono uppercase tracking-wider text-slate-400">
+                  <th class="py-3.5 px-4">TXN ID</th>
+                  <th class="py-3.5 px-4">Merchant / Handle</th>
+                  <th class="py-3.5 px-4">Channel</th>
+                  <th class="py-3.5 px-4">Amount</th>
+                  <th class="py-3.5 px-4">Risk Score</th>
+                  <th class="py-3.5 px-4">Status</th>
+                  <th class="py-3.5 px-4 text-right">Action</th>
+                </tr>
+              </thead>
+              <tbody id="ledger-body" class="divide-y divide-slate-800/60 text-xs"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- VIEW 2: TRANSACTION MONITOR (MANUAL + FILE UPLOAD)        -->
+      <!-- ========================================================= -->
+      <section id="view-monitor" class="hidden space-y-6">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <!-- Manual Transaction Risk Check -->
+          <div class="lg:col-span-6 p-6 rounded-2xl bg-navy-900/90 border border-slate-800/90 space-y-4">
+            <div>
+              <h3 class="text-base font-bold text-white flex items-center gap-2">
+                <i data-lucide="scan-line" class="w-4 h-4 text-cyan-400"></i>
+                Analyze Single Transaction
+              </h3>
+              <p class="text-xs text-slate-400 mt-0.5">Score any payment in real time with the trained ML model + UPI behavioral rules</p>
+            </div>
+
+            <form id="manual-txn-form" onsubmit="submitManualTransaction(event)" class="space-y-4">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-xs text-slate-400 mb-1">Amount</label>
+                  <input id="form-amount" type="number" step="0.01" min="0" required placeholder="24500" class="w-full px-3 py-2 rounded-xl bg-navy-950 border border-slate-800 text-sm text-white focus:outline-none focus:border-cyan-500" />
+                </div>
+                <div>
+                  <label class="block text-xs text-slate-400 mb-1">Channel / Method</label>
+                  <select id="form-method" class="w-full px-3 py-2 rounded-xl bg-navy-950 border border-slate-800 text-sm text-white focus:outline-none focus:border-cyan-500">
+                    <option value="UPI">UPI</option>
+                    <option value="bank transfer">Bank Transfer (NEFT/IMPS)</option>
+                    <option value="cash_out">Cash Out</option>
+                    <option value="payment">Payment</option>
+                    <option value="Credit Card">Credit Card</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-xs text-slate-400 mb-1">Payee / Merchant Name</label>
+                  <input id="form-counterparty" type="text" placeholder="e.g. Airtel Prepaid or KYC Verify" class="w-full px-3 py-2 rounded-xl bg-navy-950 border border-slate-800 text-sm text-white focus:outline-none focus:border-cyan-500" />
+                </div>
+                <div>
+                  <label class="block text-xs text-slate-400 mb-1">Counterparty ID / UPI VPA</label>
+                  <input id="form-cid" type="text" placeholder="e.g. merchant@okaxis or C12345" class="w-full px-3 py-2 rounded-xl bg-navy-950 border border-slate-800 text-sm text-white focus:outline-none focus:border-cyan-500" />
+                </div>
+                <div>
+                  <label class="block text-xs text-slate-400 mb-1">Direction</label>
+                  <select id="form-type" class="w-full px-3 py-2 rounded-xl bg-navy-950 border border-slate-800 text-sm text-white focus:outline-none focus:border-cyan-500">
+                    <option value="debit">Debit (Outgoing)</option>
+                    <option value="credit">Credit (Incoming)</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-xs text-slate-400 mb-1">Timestamp (optional)</label>
+                  <input id="form-ts" type="text" placeholder="YYYY-MM-DD HH:MM:SS" class="w-full px-3 py-2 rounded-xl bg-navy-950 border border-slate-800 text-sm text-white focus:outline-none focus:border-cyan-500" />
+                </div>
+              </div>
+
+              <div class="flex flex-wrap gap-4 pt-1">
+                <label class="flex items-center gap-2 text-xs text-slate-300 cursor-pointer">
+                  <input id="form-new-device" type="checkbox" class="rounded bg-navy-950 border-slate-700 text-cyan-500" />
+                  New / Unrecognized Device
+                </label>
+                <label class="flex items-center gap-2 text-xs text-slate-300 cursor-pointer">
+                  <input id="form-new-payee" type="checkbox" class="rounded bg-navy-950 border-slate-700 text-cyan-500" />
+                  First-Time Payee
+                </label>
+              </div>
+
+              <div class="flex flex-wrap gap-2 pt-2">
+                <button type="submit" class="px-4 py-2.5 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-navy-950 font-semibold text-xs transition">
+                  Run Risk Analysis
+                </button>
+                <button type="button" onclick="fillPreset('safe')" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs text-slate-200">Preset: Safe Coffee</button>
+                <button type="button" onclick="fillPreset('scam')" class="px-3 py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/30 text-xs text-rose-300">Preset: Suspicious KYC</button>
+              </div>
+            </form>
+
+            <div id="manual-result-box" class="hidden p-4 rounded-xl bg-navy-950/90 border border-slate-800 space-y-2"></div>
+          </div>
+
+          <!-- Batch Upload (CSV / Excel / PDF / Google Pay Statement) -->
+          <div class="lg:col-span-6 p-6 bg-navy-900/90 border space-y-4 flex flex-col justify-between">
+            <div class="space-y-4">
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <h3 class="text-base font-bold text-white flex items-center gap-2">
+                    <i data-lucide="upload-cloud" class="w-4 h-4 text-cyan-400"></i>
+                    Batch Statement Upload
+                  </h3>
+                  <p class="text-xs text-slate-400 mt-0.5">Standardised via FinGuard Parser, then scored by ML + 1-Call Groq AI</p>
+                </div>
+                <span class="text-[10px] font-mono px-2 py-1 bg-cyan-500/15 text-cyan-300 border">1 GROQ CALL / FILE</span>
+              </div>
+
+              <!-- Drag & Drop Zone -->
+              <div id="drop-zone"
+                   onclick="document.getElementById('batch-file-input').click()"
+                   ondragover="handleDragOver(event)"
+                   ondragleave="handleDragLeave(event)"
+                   ondrop="handleFileDrop(event)"
+                   class="p-8 border-2 border-dashed bg-navy-950/70 hover:bg-navy-950 text-center space-y-3 cursor-pointer transition">
+                <div class="w-12 h-12 mx-auto bg-cyan-500/15 border flex items-center justify-center text-cyan-300">
+                  <i data-lucide="file-up" class="w-6 h-6"></i>
+                </div>
+                <div>
+                  <p class="text-sm font-semibold text-white">Drag & drop your statement here</p>
+                  <p class="text-xs text-slate-400 mt-1">or <span class="text-cyan-300 underline">click to browse</span> from your computer or phone</p>
+                </div>
+                <div class="flex flex-wrap items-center justify-center gap-1.5 pt-1">
+                  <span class="px-2 py-0.5 text-[10px] font-mono bg-slate-800 text-slate-300 border">.CSV</span>
+                  <span class="px-2 py-0.5 text-[10px] font-mono bg-slate-800 text-slate-300 border">.XLSX / .XLS</span>
+                  <span class="px-2 py-0.5 text-[10px] font-mono bg-slate-800 text-slate-300 border">.PDF (GPay / Bank)</span>
+                  <span class="px-2 py-0.5 text-[10px] font-mono bg-slate-800 text-slate-300 border">.TXT</span>
+                </div>
+                <input id="batch-file-input" type="file" accept=".csv,.tsv,.xlsx,.xls,.pdf,.txt" onchange="onFileSelected()" class="hidden" />
+              </div>
+
+              <!-- Selected File Preview -->
+              <div id="selected-file-bar" class="hidden p-3 bg-navy-950 border flex items-center justify-between gap-3">
+                <div class="flex items-center gap-2.5 min-w-0">
+                  <i data-lucide="file-check-2" class="w-4 h-4 text-emerald-400 shrink-0"></i>
+                  <div class="min-w-0">
+                    <div id="selected-file-name" class="text-xs font-mono font-semibold text-white truncate"></div>
+                    <div id="selected-file-size" class="text-[11px] font-mono text-slate-400"></div>
+                  </div>
+                </div>
+                <button type="button" onclick="clearSelectedFile()" class="px-2.5 py-1 bg-slate-800 hover:bg-slate-700 text-[11px] text-slate-300 border shrink-0">Clear</button>
+              </div>
+
+              <button id="upload-submit-btn" onclick="uploadBatchFile()" class="w-full py-3 px-5 bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-navy-950 font-bold text-xs flex items-center justify-center gap-2 border transition">
+                <i data-lucide="sparkles" class="w-4 h-4"></i>
+                <span id="upload-btn-label">Parse & Score Statement</span>
+              </button>
+            </div>
+
+            <div id="upload-report-box" class="hidden p-4 bg-navy-950/90 border text-xs space-y-2 font-mono"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- VIEW 3: SMART ALERTS CENTER                               -->
+      <!-- ========================================================= -->
+      <section id="view-alerts" class="hidden space-y-4">
+        <div class="p-5 rounded-2xl bg-navy-900/90 border border-slate-800/90 space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h3 class="text-base font-bold text-white">Smart Alerts Center</h3>
+              <p class="text-xs text-slate-400">Click any flagged alert for full justification, ML probability, and pattern triggers</p>
+            </div>
+            <span id="alerts-summary-pill" class="text-xs font-mono px-3 py-1 rounded-full bg-rose-500/15 text-rose-300 border border-rose-500/30 w-fit">0 Alerts</span>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2.5 pt-2 border-t border-slate-800/80">
+            <div class="relative flex-1 min-w-[200px]">
+              <i data-lucide="search" class="w-4 h-4 text-slate-500 absolute left-3 top-1/2 -translate-y-1/2"></i>
+              <input id="alerts-search" oninput="renderAlerts()" type="text" placeholder="Search counterparty, TXN ID, or reason..." class="w-full pl-9 pr-3 py-2 rounded-xl bg-navy-950 border border-slate-800 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-cyan-500" />
+            </div>
+            <select id="alerts-tier-filter" onchange="renderAlerts()" class="px-3 py-2 rounded-xl bg-navy-950 border border-slate-800 text-xs text-slate-200 focus:outline-none focus:border-cyan-500">
+              <option value="ALL">All Tiers</option>
+              <option value="HIGH">High Risk (70–100)</option>
+              <option value="MEDIUM">Medium Risk (30–69)</option>
+            </select>
+            <select id="alerts-resolution-filter" onchange="renderAlerts()" class="px-3 py-2 rounded-xl bg-navy-950 border border-slate-800 text-xs text-slate-200 focus:outline-none focus:border-cyan-500">
+              <option value="ALL">All Resolutions</option>
+              <option value="OPEN">Open / Review</option>
+              <option value="BLOCKED">Blocked</option>
+              <option value="SAFE">Marked Safe</option>
+            </select>
+            <select id="alerts-method-filter" onchange="renderAlerts()" class="px-3 py-2 rounded-xl bg-navy-950 border border-slate-800 text-xs text-slate-200 focus:outline-none focus:border-cyan-500">
+              <option value="ALL">All Channels</option>
+              <option value="UPI">UPI</option>
+              <option value="bank transfer">Bank Transfer</option>
+              <option value="cash_out">Cash Out</option>
+              <option value="Credit Card">Credit Card</option>
+            </select>
+          </div>
+        </div>
+        <div id="alerts-list" class="space-y-3"></div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- VIEW 3B: VERIFY MERCHANT                                  -->
+      <!-- ========================================================= -->
+      <section id="view-merchant" class="hidden space-y-6">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <div class="lg:col-span-5 p-6 bg-navy-900/90 border space-y-4">
+            <div>
+              <h3 class="text-base font-bold text-white flex items-center gap-2">
+                <i data-lucide="badge-check" class="w-4 h-4 text-emerald-400"></i>
+                Verify Merchant / UPI Handle
+              </h3>
+              <p class="text-xs text-slate-400 mt-0.5">Check a merchant or UPI VPA against handle rules, your transaction history, and 1-Call Groq AI</p>
+            </div>
+
+            <form onsubmit="submitMerchantVerify(event)" class="space-y-3">
+              <div>
+                <label class="block text-xs text-slate-400 mb-1">Merchant / Payee Name</label>
+                <input id="mv-name" type="text" placeholder="e.g. Swiggy or KYC Urgent Helpdesk" class="w-full px-3 py-2 bg-navy-950 border text-sm text-white focus:outline-none" />
+              </div>
+              <div>
+                <label class="block text-xs text-slate-400 mb-1">UPI ID / Merchant ID / Account ID</label>
+                <input id="mv-cid" type="text" placeholder="e.g. swiggy@axisbank or kyc-refund@okaxis" class="w-full px-3 py-2 bg-navy-950 border text-sm text-white focus:outline-none" />
+              </div>
+              <div>
+                <label class="block text-xs text-slate-400 mb-1">Requested Amount (optional)</label>
+                <input id="mv-amount" type="number" step="0.01" min="0" placeholder="e.g. 49500" class="w-full px-3 py-2 bg-navy-950 border text-sm text-white focus:outline-none" />
+              </div>
+              <div>
+                <label class="block text-xs text-slate-400 mb-1">Context / Payment Note (optional)</label>
+                <input id="mv-context" type="text" placeholder="e.g. Received a collect request for refund" class="w-full px-3 py-2 bg-navy-950 border text-sm text-white focus:outline-none" />
+              </div>
+
+              <div class="flex flex-wrap gap-2 pt-1">
+                <button id="mv-submit-btn" type="submit" class="px-4 py-2.5 bg-gradient-to-r from-emerald-400 to-cyan-500 text-navy-950 font-bold text-xs border">
+                  Verify Merchant (1 Groq Call)
+                </button>
+                <button type="button" onclick="fillMerchantPreset('safe')" class="px-3 py-2 bg-slate-800 hover:bg-slate-700 text-xs text-slate-200 border">Preset: Swiggy</button>
+                <button type="button" onclick="fillMerchantPreset('scam')" class="px-3 py-2 bg-rose-500/15 hover:bg-rose-500/25 text-xs text-rose-300 border">Preset: KYC Scam</button>
+              </div>
+            </form>
+          </div>
+
+          <div class="lg:col-span-7 p-6 bg-navy-900/90 border flex flex-col justify-center">
+            <div id="mv-result-box" class="space-y-4 text-xs">
+              <div class="text-center py-10 text-slate-400 space-y-2">
+                <i data-lucide="shield-question" class="w-10 h-10 text-cyan-400 mx-auto"></i>
+                <p class="text-sm font-semibold text-white">Enter a Merchant Name or UPI ID to verify</p>
+                <p class="text-xs text-slate-400">FinGuard checks PSP handles, impersonation keywords, your transaction history, and runs 1 Groq AI assessment.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- VIEW 4: AI SAFETY ASSISTANT                               -->
+      <!-- ========================================================= -->
+      <section id="view-assistant" class="hidden">
+        <div class="rounded-2xl bg-navy-900/90 border border-slate-800/90 flex flex-col h-[75vh] min-h-[420px] max-h-[600px]">
+          <div class="p-4 sm:p-5 border-b border-slate-800/80 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+              <div class="w-9 h-9 rounded-xl bg-cyan-500/15 border border-cyan-500/30 flex items-center justify-center text-cyan-300">
+                <i data-lucide="bot" class="w-5 h-5"></i>
+              </div>
+              <div>
+                <h3 class="text-sm font-bold text-white">FinGuard AI Financial Safety Assistant</h3>
+                <p class="text-xs text-slate-400">Ask about flagged transactions, UPI scam patterns, or model accuracy</p>
+              </div>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button onclick="sendQuickPrompt('Why was my latest transaction flagged?')" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-[11px] text-cyan-300">Why was it flagged?</button>
+              <button onclick="sendQuickPrompt('Is a UPI collect request for a refund safe?')" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-[11px] text-cyan-300">UPI refund scam?</button>
+              <button onclick="sendQuickPrompt('How accurate is the ML model?')" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-[11px] text-cyan-300">Model metrics</button>
+            </div>
+          </div>
+
+          <div id="chat-messages" class="flex-1 overflow-y-auto p-5 space-y-3 text-sm"></div>
+
+          <form onsubmit="submitChat(event)" class="p-4 border-t border-slate-800/80 flex gap-2">
+            <input id="chat-input" type="text" required placeholder="Ask FinGuard AI about a transaction or UPI safety..." class="flex-1 px-4 py-2.5 rounded-xl bg-navy-950 border border-slate-800 text-sm text-white focus:outline-none focus:border-cyan-500" />
+            <button type="submit" class="px-5 py-2.5 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-navy-950 font-semibold text-xs transition">Send</button>
+          </form>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- Login / Sign Up Modal -->
+  <div id="auth-modal" onclick="if(event.target===this) closeAuthModal()" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-md bg-navy-900 border shadow-2xl overflow-hidden">
+      <div class="p-5 border-b flex items-center justify-between">
+        <div>
+          <h3 class="text-base font-bold text-white">FinGuard Account</h3>
+          <p class="text-xs text-slate-400">Save your uploaded statements, alerts, and pattern history</p>
+        </div>
+        <button onclick="closeAuthModal()" class="p-1.5 text-slate-400 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+
+      <div class="p-5 space-y-4">
+        <div class="grid grid-cols-2 border bg-navy-950">
+          <button id="auth-tab-login" onclick="setAuthMode('login')" class="py-2 text-xs font-semibold bg-cyan-500/20 text-cyan-300 border-r">Login</button>
+          <button id="auth-tab-signup" onclick="setAuthMode('signup')" class="py-2 text-xs font-semibold text-slate-400">Sign Up</button>
+        </div>
+
+        <form id="auth-form" onsubmit="submitAuth(event)" class="space-y-3">
+          <div id="auth-name-wrap" class="hidden">
+            <label class="block text-xs text-slate-400 mb-1">Full Name</label>
+            <input id="auth-name" type="text" placeholder="Prakhar Trikha" class="w-full px-3 py-2 bg-navy-950 border text-sm text-white focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">Email</label>
+            <input id="auth-email" type="email" required placeholder="you@example.com" class="w-full px-3 py-2 bg-navy-950 border text-sm text-white focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">Password</label>
+            <input id="auth-password" type="password" required minlength="4" placeholder="Min 4 characters" class="w-full px-3 py-2 bg-navy-950 border text-sm text-white focus:outline-none" />
+          </div>
+          <div id="auth-error" class="hidden text-xs text-rose-400 font-mono"></div>
+          <button type="submit" id="auth-submit-btn" class="w-full py-2.5 bg-gradient-to-r from-cyan-500 to-blue-600 text-navy-950 font-bold text-xs border">
+            Login & Load Saved History
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Full Justification Modal -->
+  <div id="justification-modal" onclick="if(event.target===this) closeJustificationModal()" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-2xl rounded-2xl bg-navy-900 border border-slate-700/90 shadow-2xl overflow-hidden">
+      <div class="p-5 border-b border-slate-800 flex items-center justify-between">
+        <div>
+          <h3 class="text-base font-bold text-white flex items-center gap-2">
+            <i data-lucide="shield-alert" class="w-4 h-4 text-cyan-400"></i>
+            Full Flag Justification & Risk Breakdown
+          </h3>
+          <p id="modal-txn-id" class="text-xs font-mono text-slate-400 mt-0.5"></p>
+        </div>
+        <button onclick="closeJustificationModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <div id="modal-body" class="p-5 space-y-4 text-xs max-h-[75vh] overflow-y-auto"></div>
+    </div>
+  </div>
+
+  <!-- Slide-over Assistant Drawer (quick access from top bar) -->
+  <div id="assistant-drawer" class="hidden fixed inset-y-0 right-0 z-50 w-full max-w-md bg-navy-900 border-l border-slate-800 shadow-2xl flex flex-col">
+    <div class="p-4 border-b border-slate-800 flex items-center justify-between">
+      <span class="font-bold text-white text-sm flex items-center gap-2"><i data-lucide="bot" class="w-4 h-4 text-cyan-400"></i> FinGuard AI</span>
+      <button onclick="toggleAssistantDrawer()" class="p-1.5 rounded-lg text-slate-400 hover:text-white"><i data-lucide="x" class="w-4 h-4"></i></button>
+    </div>
+    <div id="drawer-messages" class="flex-1 overflow-y-auto p-4 space-y-3 text-xs"></div>
+    <form onsubmit="submitDrawerChat(event)" class="p-3 border-t border-slate-800 flex gap-2">
+      <input id="drawer-input" type="text" required placeholder="Ask a safety question..." class="flex-1 px-3 py-2 rounded-xl bg-navy-950 border border-slate-800 text-xs text-white focus:outline-none focus:border-cyan-500" />
+      <button type="submit" class="px-4 py-2 rounded-xl bg-cyan-500 text-navy-950 font-semibold text-xs">Send</button>
+    </form>
+  </div>
+
+  <script>
+    let STATE = { kpis: {}, transactions: [], alerts: [], channel_risk: {}, model_metrics: {} };
+    let CURRENCY = 'INR';
+    let CHARTS = {};
+
+    function fmtMoney(amt) {
+      const n = Number(amt || 0);
+      if (CURRENCY === 'USD') {
+        return '$' + (n / 84).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      }
+      return '₹' + n.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    function showToast(msg, tone = 'info') {
+      const box = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      const cls = tone === 'danger'
+        ? 'bg-rose-950/95 border-rose-500/50 text-rose-200'
+        : tone === 'success'
+        ? 'bg-emerald-950/95 border-emerald-500/50 text-emerald-200'
+        : 'bg-navy-850/95 border-cyan-500/40 text-cyan-200';
+      el.className = `pointer-events-auto px-4 py-3 rounded-xl border text-xs shadow-xl backdrop-blur-md ${cls}`;
+      el.textContent = msg;
+      box.appendChild(el);
+      setTimeout(() => el.remove(), 4000);
+    }
+
+    function switchTab(tab) {
+      ['dashboard', 'monitor', 'alerts', 'merchant', 'assistant'].forEach(t => {
+        document.getElementById(`view-${t}`).classList.toggle('hidden', t !== tab);
+      });
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const active = btn.dataset.tab === tab;
+        btn.className = active
+          ? 'nav-btn w-full flex items-center justify-between px-4 py-3 rounded-xl text-sm font-medium transition-all bg-cyan-500/15 text-cyan-300 border border-cyan-500/30 shadow-sm'
+          : 'nav-btn w-full flex items-center justify-between px-4 py-3 rounded-xl text-sm font-medium text-slate-400 hover:text-slate-100 hover:bg-slate-800/60 border border-transparent transition-all';
+      });
+      if (window.innerWidth < 1024) {
+        document.getElementById('sidebar').classList.add('-translate-x-full');
+      }
+    }
+
+    function toggleMobileSidebar() {
+      document.getElementById('sidebar').classList.toggle('-translate-x-full');
+    }
+
+    function toggleAssistantDrawer() {
+      document.getElementById('assistant-drawer').classList.toggle('hidden');
+    }
+
+    function setTheme(mode) {
+      const html = document.documentElement;
+      if (mode === 'light') {
+        html.classList.remove('dark');
+        html.classList.add('light');
+        Chart.defaults.color = '#0f172a';
+      } else {
+        html.classList.remove('light');
+        html.classList.add('dark');
+        Chart.defaults.color = '#cbd5e1';
+      }
+      document.getElementById('theme-dark').className = mode === 'dark'
+        ? 'px-2.5 py-1 text-xs font-mono font-semibold bg-cyan-500/20 text-cyan-300 transition'
+        : 'px-2.5 py-1 text-xs font-mono font-semibold text-slate-400 hover:text-white transition';
+      document.getElementById('theme-light').className = mode === 'light'
+        ? 'px-2.5 py-1 text-xs font-mono font-semibold bg-cyan-500/20 text-cyan-300 transition'
+        : 'px-2.5 py-1 text-xs font-mono font-semibold text-slate-400 hover:text-white transition';
+      renderCharts();
+    }
+
+    function setCurrency(curr) {
+      CURRENCY = curr;
+      document.getElementById('curr-inr').className = curr === 'INR'
+        ? 'px-2.5 py-1 text-xs font-mono font-semibold rounded-md bg-cyan-500/20 text-cyan-300 transition'
+        : 'px-2.5 py-1 text-xs font-mono font-semibold rounded-md text-slate-400 hover:text-white transition';
+      document.getElementById('curr-usd').className = curr === 'USD'
+        ? 'px-2.5 py-1 text-xs font-mono font-semibold rounded-md bg-cyan-500/20 text-cyan-300 transition'
+        : 'px-2.5 py-1 text-xs font-mono font-semibold rounded-md text-slate-400 hover:text-white transition';
+      renderAll();
+    }
+
+    let AUTH_TOKEN = localStorage.getItem('finguard_token') || '';
+    let CURRENT_USER = null;
+    let AUTH_MODE = 'login';
+
+    function authFetch(url, options = {}) {
+      const headers = new Headers(options.headers || {});
+      if (AUTH_TOKEN) {
+        headers.set('Authorization', `Bearer ${AUTH_TOKEN}`);
+      }
+      return fetch(url, { ...options, headers });
+    }
+
+    function updateAuthUI() {
+      const dBtn = document.getElementById('auth-desktop-btn');
+      const mBtn = document.getElementById('auth-mobile-btn');
+      if (CURRENT_USER) {
+        dBtn.innerHTML = `<i data-lucide="log-out" class="w-3.5 h-3.5 text-emerald-400"></i><span>${CURRENT_USER.name} • Logout</span>`;
+        mBtn.textContent = 'Logout';
+      } else {
+        dBtn.innerHTML = `<i data-lucide="user" class="w-3.5 h-3.5 text-cyan-400"></i><span>Login / Sign Up</span>`;
+        mBtn.textContent = 'Login';
+      }
+      lucide.createIcons();
+    }
+
+    function handleAuthButtonClick() {
+      if (CURRENT_USER) {
+        logoutUser();
+      } else {
+        openAuthModal();
+      }
+    }
+
+    function openAuthModal() {
+      document.getElementById('auth-error').classList.add('hidden');
+      document.getElementById('auth-modal').classList.remove('hidden');
+    }
+
+    function closeAuthModal() {
+      document.getElementById('auth-modal').classList.add('hidden');
+    }
+
+    function setAuthMode(mode) {
+      AUTH_MODE = mode;
+      const isSignup = mode === 'signup';
+      document.getElementById('auth-name-wrap').classList.toggle('hidden', !isSignup);
+      document.getElementById('auth-name').required = isSignup;
+      document.getElementById('auth-submit-btn').textContent = isSignup
+        ? 'Create Account & Save History'
+        : 'Login & Load Saved History';
+      document.getElementById('auth-tab-login').className = !isSignup
+        ? 'py-2 text-xs font-semibold bg-cyan-500/20 text-cyan-300 border-r'
+        : 'py-2 text-xs font-semibold text-slate-400 border-r';
+      document.getElementById('auth-tab-signup').className = isSignup
+        ? 'py-2 text-xs font-semibold bg-cyan-500/20 text-cyan-300'
+        : 'py-2 text-xs font-semibold text-slate-400';
+    }
+
+    async function submitAuth(e) {
+      e.preventDefault();
+      const errBox = document.getElementById('auth-error');
+      errBox.classList.add('hidden');
+
+      const endpoint = AUTH_MODE === 'signup' ? '/api/auth/signup' : '/api/auth/login';
+      const payload = {
+        email: document.getElementById('auth-email').value.trim(),
+        password: document.getElementById('auth-password').value,
+      };
+      if (AUTH_MODE === 'signup') {
+        payload.name = document.getElementById('auth-name').value.trim();
+      }
+
+      const res = await fetch(endpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        errBox.textContent = data.detail || 'Authentication failed';
+        errBox.classList.remove('hidden');
+        return;
+      }
+
+      AUTH_TOKEN = data.token;
+      CURRENT_USER = data.user;
+      localStorage.setItem('finguard_token', AUTH_TOKEN);
+      updateAuthUI();
+      closeAuthModal();
+      showToast(`Signed in as ${CURRENT_USER.name} — saved history loaded`, 'success');
+      await refreshState();
+    }
+
+    async function logoutUser() {
+      await authFetch('/api/auth/logout', { method: 'POST' });
+      AUTH_TOKEN = '';
+      CURRENT_USER = null;
+      localStorage.removeItem('finguard_token');
+      await authFetch('/api/reset', { method: 'POST' });
+      updateAuthUI();
+      showToast('Logged out — switched to guest session (0 transactions)', 'info');
+      await refreshState();
+    }
+
+    async function refreshState() {
+      const res = await authFetch('/api/transactions');
+      STATE = await res.json();
+      CURRENT_USER = STATE.user || null;
+      if (!CURRENT_USER && AUTH_TOKEN) {
+        AUTH_TOKEN = '';
+        localStorage.removeItem('finguard_token');
+      }
+      updateAuthUI();
+      renderAll();
+    }
+
+    function renderAll() {
+      const k = STATE.kpis || {};
+      document.getElementById('kpi-volume').textContent = fmtMoney(k.total_volume);
+      document.getElementById('kpi-total-count').textContent = k.total_count || 0;
+      document.getElementById('kpi-flagged').textContent = k.flagged_count || 0;
+      document.getElementById('kpi-high-risk').textContent = `${k.high_risk_count || 0} High`;
+      document.getElementById('kpi-med-risk').textContent = `${k.med_risk_count || 0} Med`;
+      document.getElementById('kpi-avg-risk').textContent = k.avg_risk || 0;
+      document.getElementById('kpi-avg-bar').style.width = `${Math.min(100, k.avg_risk || 0)}%`;
+      document.getElementById('kpi-prevented').textContent = fmtMoney(k.prevented_loss);
+      document.getElementById('kpi-blocked-count').textContent = k.blocked_count || 0;
+
+      const openAlerts = (STATE.alerts || []).filter(a => a.resolution === 'OPEN' || a.resolution === 'BLOCKED').length;
+      document.getElementById('sidebar-alert-badge').textContent = openAlerts;
+      document.getElementById('alerts-summary-pill').textContent = `${(STATE.alerts || []).length} Alerts`;
+
+      renderLedger();
+      renderAlerts();
+      renderCharts();
+      renderPatternBanner();
+    }
+
+    function renderPatternBanner() {
+      const box = document.getElementById('pattern-audit-banner');
+      const rep = STATE.pattern_report;
+      if (!rep) {
+        box.classList.add('hidden');
+        return;
+      }
+      box.classList.remove('hidden');
+      const patterns = (rep.patterns_found || []).map(p =>
+        `<li class="text-xs text-slate-300"><strong class="text-cyan-300">${p.title || p}:</strong> ${p.explanation || ''}</li>`
+      ).join('');
+      box.innerHTML = `
+        <div class="flex items-center justify-between">
+          <span class="text-sm font-bold text-white flex items-center gap-2">
+            <i data-lucide="radar" class="w-4 h-4 text-cyan-400"></i>
+            Cross-Transaction Pattern & Anomaly Audit (${rep.decision_source || 'groq_api'})
+          </span>
+          <span class="text-xs font-mono px-2.5 py-0.5 rounded-full bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">
+            Posture: ${rep.overall_risk_posture || 'ANALYZED'} • Total Groq Calls: ${STATE.groq_calls_total || 0}
+          </span>
+        </div>
+        <p class="text-xs text-slate-300">${rep.executive_summary || ''}</p>
+        ${patterns ? `<ul class="list-disc pl-5 space-y-1">${patterns}</ul>` : ''}
+      `;
+    }
+
+    async function runPatternScan() {
+      showToast('Running 1-call Groq pattern & anomaly scan across all transactions...', 'info');
+      const res = await authFetch('/api/patterns/analyze', { method: 'POST' });
+      const data = await res.json();
+      showToast(`Pattern scan complete (Groq calls used: ${data.groq_calls_used})`, 'success');
+      await refreshState();
+    }
+
+    function renderLedger() {
+      const q = (document.getElementById('ledger-search').value || '').toLowerCase();
+      const rf = document.getElementById('ledger-risk-filter').value;
+      const mf = document.getElementById('ledger-method-filter').value;
+
+      const filtered = (STATE.transactions || []).filter(t => {
+        if (rf !== 'ALL' && t.risk_tier !== rf) return false;
+        if (mf !== 'ALL' && (t.payment_method || '').toLowerCase() !== mf.toLowerCase()) return false;
+        if (q) {
+          const hay = `${t.transaction_id} ${t.counterparty} ${t.counterparty_id} ${t.description}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      document.getElementById('ledger-count-badge').textContent = filtered.length;
+      const tbody = document.getElementById('ledger-body');
+      tbody.innerHTML = filtered.slice(0, 100).map(t => {
+        const badge = t.risk_tier === 'HIGH'
+          ? 'bg-rose-500/20 text-rose-300 border-rose-500/40'
+          : t.risk_tier === 'MEDIUM'
+          ? 'bg-amber-500/20 text-amber-300 border-amber-500/40'
+          : 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40';
+        const statusCls = t.action_status === 'BLOCKED'
+          ? 'text-rose-400'
+          : t.action_status === 'REVIEW'
+          ? 'text-amber-300'
+          : 'text-emerald-400';
+        return `
+          <tr onclick="openJustificationModal('${t.transaction_id}')" class="hover:bg-slate-800/50 transition cursor-pointer">
+            <td class="py-3 px-4 font-mono text-cyan-300 underline decoration-cyan-500/30">${t.transaction_id}</td>
+            <td class="py-3 px-4">
+              <div class="font-medium text-white">${t.counterparty}</div>
+              <div class="text-[11px] text-slate-400">${t.counterparty_id || t.timestamp}</div>
+            </td>
+            <td class="py-3 px-4 text-slate-300">${t.payment_method}</td>
+            <td class="py-3 px-4 font-mono text-white">${fmtMoney(t.amount)}</td>
+            <td class="py-3 px-4"><span class="px-2 py-0.5 rounded-full border font-mono text-[11px] ${badge}">${t.risk_score}/100 (${t.risk_tier})</span></td>
+            <td class="py-3 px-4 font-mono font-semibold ${statusCls}">${t.action_status}</td>
+            <td class="py-3 px-4 text-right space-x-1" onclick="event.stopPropagation()">
+              <button onclick="resolveAlert('${t.transaction_id}', 'SAFE')" class="px-2 py-1 rounded bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 text-[11px]">Safe</button>
+              <button onclick="resolveAlert('${t.transaction_id}', 'BLOCKED')" class="px-2 py-1 rounded bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 text-[11px]">Block</button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function renderAlerts() {
+      const box = document.getElementById('alerts-list');
+      const allAlerts = STATE.alerts || [];
+      const q = (document.getElementById('alerts-search')?.value || '').toLowerCase();
+      const tierF = document.getElementById('alerts-tier-filter')?.value || 'ALL';
+      const resF = document.getElementById('alerts-resolution-filter')?.value || 'ALL';
+      const methF = document.getElementById('alerts-method-filter')?.value || 'ALL';
+
+      const alerts = allAlerts.filter(a => {
+        if (tierF !== 'ALL' && a.risk_tier !== tierF) return false;
+        if (resF !== 'ALL' && a.resolution !== resF) return false;
+        if (methF !== 'ALL' && (a.payment_method || '').toLowerCase() !== methF.toLowerCase()) return false;
+        if (q) {
+          const hay = `${a.transaction_id} ${a.counterparty} ${(a.reasons || []).join(' ')}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      document.getElementById('alerts-summary-pill').textContent = `${alerts.length} of ${allAlerts.length} Alerts`;
+      if (!alerts.length) {
+        box.innerHTML = '<div class="p-8 text-center text-xs text-slate-400 rounded-2xl bg-navy-900/60 border border-slate-800">No matching alerts found.</div>';
+        return;
+      }
+      box.innerHTML = alerts.map(a => `
+        <div onclick="openJustificationModal('${a.transaction_id}')" class="p-4 rounded-2xl bg-navy-900/90 hover:bg-navy-850/95 border ${a.risk_tier === 'HIGH' ? 'border-rose-500/40' : 'border-amber-500/30'} flex flex-col sm:flex-row sm:items-center justify-between gap-3 cursor-pointer transition">
+          <div class="space-y-1">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="text-xs font-mono font-bold px-2 py-0.5 rounded ${a.risk_tier === 'HIGH' ? 'bg-rose-500/20 text-rose-300' : 'bg-amber-500/20 text-amber-300'}">${a.risk_score}/100 ${a.risk_tier}</span>
+              <span class="text-sm font-semibold text-white">${a.counterparty}</span>
+              <span class="text-xs font-mono text-slate-400">${fmtMoney(a.amount)} • ${a.payment_method}</span>
+              <span class="text-[10px] font-mono text-cyan-400 underline">Click for full justification</span>
+            </div>
+            <p class="text-xs text-slate-300">${(a.reasons || []).join(' | ')}</p>
+            <p class="text-[11px] font-mono text-slate-500">${a.transaction_id} • ${a.timestamp} • Resolution: ${a.resolution}</p>
+          </div>
+          <div class="flex items-center gap-2 shrink-0" onclick="event.stopPropagation()">
+            <button onclick="resolveAlert('${a.transaction_id}', 'SAFE')" class="px-3 py-1.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 text-xs text-emerald-300">This Was Me (Safe)</button>
+            <button onclick="resolveAlert('${a.transaction_id}', 'BLOCKED')" class="px-3 py-1.5 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/30 text-xs text-rose-300">Confirm Fraud</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function openJustificationModal(txnId) {
+      const t = (STATE.transactions || []).find(x => x.transaction_id === txnId);
+      if (!t) return;
+      document.getElementById('modal-txn-id').textContent = `${t.transaction_id} • Reference: ${t.reference_id || 'N/A'} • Source: ${t.source_file}`;
+      const tierCls = t.risk_tier === 'HIGH'
+        ? 'bg-rose-500/20 text-rose-300 border-rose-500/40'
+        : t.risk_tier === 'MEDIUM'
+        ? 'bg-amber-500/20 text-amber-300 border-amber-500/40'
+        : 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40';
+
+      // Compute rich contextual comparison against all loaded transactions
+      const allTxns = STATE.transactions || [];
+      const amounts = allTxns.map(x => Number(x.amount || 0)).filter(a => a > 0).sort((a, b) => a - b);
+      const medianAmt = amounts.length ? amounts[Math.floor(amounts.length / 2)] : 0;
+      const ratioToMedian = medianAmt > 0 ? (Number(t.amount || 0) / medianAmt) : 1;
+
+      const exactMatches = allTxns.filter(
+        x => x.transaction_id !== t.transaction_id && Math.abs(Number(x.amount || 0) - Number(t.amount || 0)) < 0.01 && Number(t.amount || 0) >= 1000
+      );
+      const sameParty = allTxns.filter(
+        x => x.transaction_id !== t.transaction_id && (x.counterparty || '').toLowerCase() === (t.counterparty || '').toLowerCase()
+      );
+
+      let hourInfo = 'Daytime / standard activity window';
+      const tsParts = String(t.timestamp || '').split(/\s+/);
+      for (const p of tsParts) {
+        if (p.includes(':')) {
+          const hr = parseInt(p.split(':')[0], 10);
+          if (!isNaN(hr) && hr >= 0 && hr < 5) {
+            hourInfo = `Late-night anomaly window (${p}) — elevated risk of unauthorized account drain`;
+          } else if (!isNaN(hr)) {
+            hourInfo = `Standard transaction hour (${p})`;
+          }
+          break;
+        }
+      }
+
+      const contextFindings = [];
+      if (medianAmt > 0 && ratioToMedian >= 3) {
+        contextFindings.push(`Amount (${fmtMoney(t.amount)}) is <strong>${ratioToMedian.toFixed(1)}x higher</strong> than your session median (${fmtMoney(medianAmt)}).`);
+      } else if (medianAmt > 0) {
+        contextFindings.push(`Amount (${fmtMoney(t.amount)}) is within <strong>${ratioToMedian.toFixed(1)}x</strong> of your session median (${fmtMoney(medianAmt)}).`);
+      }
+      contextFindings.push(hourInfo + '.');
+      if (exactMatches.length) {
+        const matchList = exactMatches.slice(0, 3).map(m => `${m.transaction_id} (${m.payment_method} at ${m.timestamp})`).join(', ');
+        contextFindings.push(`<strong>Exact-Amount Pattern Match:</strong> ${exactMatches.length} other transaction(s) have the exact same ${fmtMoney(t.amount)} amount — ${matchList}. Rapid identical-amount sequences indicate potential pass-through / structuring.`);
+      }
+      if (sameParty.length) {
+        contextFindings.push(`Counterparty "${t.counterparty}" appears ${sameParty.length + 1} times in your current ledger.`);
+      } else {
+        contextFindings.push(`First-seen counterparty "${t.counterparty}" in your current ledger.`);
+      }
+
+      const verdictSummary = t.risk_tier === 'HIGH'
+        ? `Blocked due to high fraud risk (${t.risk_score}/100). Multiple strong anomaly signals or high-risk patterns were detected.`
+        : t.risk_tier === 'MEDIUM'
+        ? `Flagged for manual review (${t.risk_score}/100). Unusual pattern or elevated signal detected relative to normal baseline.`
+        : `Approved (${t.risk_score}/100). Transaction aligns with normal baseline behavior and shows no strong fraud indicators.`;
+
+      document.getElementById('modal-body').innerHTML = `
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <div class="p-3 rounded-xl bg-navy-950 border border-slate-800">
+            <div class="text-[10px] uppercase text-slate-400">Risk Score</div>
+            <div class="mt-1 inline-block px-2 py-0.5 rounded border font-mono font-bold ${tierCls}">${t.risk_score}/100 (${t.risk_tier})</div>
+          </div>
+          <div class="p-3 rounded-xl bg-navy-950 border border-slate-800">
+            <div class="text-[10px] uppercase text-slate-400">Amount</div>
+            <div class="mt-1 font-mono font-bold text-white text-sm">${fmtMoney(t.amount)}</div>
+          </div>
+          <div class="p-3 rounded-xl bg-navy-950 border border-slate-800">
+            <div class="text-[10px] uppercase text-slate-400">ML Probability</div>
+            <div class="mt-1 font-mono font-bold text-cyan-300 text-sm">${((t.ml_probability || 0) * 100).toFixed(2)}%</div>
+          </div>
+          <div class="p-3 rounded-xl bg-navy-950 border border-slate-800">
+            <div class="text-[10px] uppercase text-slate-400">Decision Engine</div>
+            <div class="mt-1 font-mono font-semibold text-emerald-300">${t.decision_source || 'local_ml'}</div>
+          </div>
+        </div>
+
+        <div class="p-4 bg-navy-950 border space-y-1">
+          <div class="font-semibold text-white">Executive Verdict (${t.action_status})</div>
+          <p class="text-slate-200 leading-relaxed">${verdictSummary}</p>
+        </div>
+
+        <div class="p-4 rounded-xl bg-navy-950 border border-slate-800 space-y-1.5">
+          <div class="font-semibold text-white">Transaction Details</div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-slate-300">
+            <div><span class="text-slate-500">Counterparty:</span> ${t.counterparty}</div>
+            <div><span class="text-slate-500">Counterparty ID:</span> ${t.counterparty_id || '—'}</div>
+            <div><span class="text-slate-500">Timestamp:</span> ${t.timestamp}</div>
+            <div><span class="text-slate-500">Channel / Direction:</span> ${t.payment_method} (${t.transaction_type})</div>
+            <div class="sm:col-span-2"><span class="text-slate-500">Description:</span> ${t.description || '—'}</div>
+          </div>
+        </div>
+
+        <div class="p-4 rounded-xl bg-navy-950 border border-slate-800 space-y-2">
+          <div class="font-semibold text-white">AI & Rule-Based Flag Triggers</div>
+          <ul class="list-disc pl-5 space-y-1 text-slate-200">
+            ${(t.reasons || ['No anomaly triggers recorded']).map(r => `<li>${r}</li>`).join('')}
+          </ul>
+        </div>
+
+        <div class="p-4 bg-navy-950 border space-y-2">
+          <div class="font-semibold text-cyan-300">Cross-Transaction Pattern & Baseline Context</div>
+          <ul class="list-disc pl-5 space-y-1 text-slate-300">
+            ${contextFindings.map(f => `<li>${f}</li>`).join('')}
+          </ul>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-end gap-2 pt-2">
+          <button onclick="askAboutTxn('${t.transaction_id}', '${t.counterparty}', ${t.amount})" class="px-3.5 py-2 rounded-xl bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-500/30 text-cyan-300 font-semibold">Ask FinGuard AI</button>
+          <button onclick="resolveAlert('${t.transaction_id}', 'SAFE'); closeJustificationModal();" class="px-3.5 py-2 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 text-emerald-300 font-semibold">Mark Safe</button>
+          <button onclick="resolveAlert('${t.transaction_id}', 'BLOCKED'); closeJustificationModal();" class="px-3.5 py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/30 text-rose-300 font-semibold">Confirm Fraud</button>
+        </div>
+      `;
+      document.getElementById('justification-modal').classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    function closeJustificationModal() {
+      document.getElementById('justification-modal').classList.add('hidden');
+    }
+
+    function askAboutTxn(txnId, party, amt) {
+      closeJustificationModal();
+      sendQuickPrompt(`Explain in detail why transaction ${txnId} to ${party} for ₹${amt} was flagged and what I should do.`);
+    }
+
+    function renderCharts() {
+      const k = STATE.kpis || {};
+      const txns = (STATE.transactions || []).slice(0, 15).reverse();
+
+      if (CHARTS.trend) CHARTS.trend.destroy();
+      CHARTS.trend = new Chart(document.getElementById('trendChart'), {
+        type: 'line',
+        data: {
+          labels: txns.map(t => t.transaction_id.slice(-6)),
+          datasets: [{
+            label: 'Risk Score',
+            data: txns.map(t => t.risk_score),
+            borderColor: '#22d3ee',
+            backgroundColor: 'rgba(34,211,238,0.15)',
+            fill: true,
+            tension: 0.35
+          }]
+        },
+        options: { responsive: true, maintainAspectRatio: false, scales: { y: { min: 0, max: 100 } } }
+      });
+
+      if (CHARTS.dist) CHARTS.dist.destroy();
+      CHARTS.dist = new Chart(document.getElementById('distributionChart'), {
+        type: 'doughnut',
+        data: {
+          labels: ['Low', 'Medium', 'High'],
+          datasets: [{
+            data: [k.low_risk_count || 0, k.med_risk_count || 0, k.high_risk_count || 0],
+            backgroundColor: ['#10b981', '#f59e0b', '#f43f5e'],
+            borderWidth: 0
+          }]
+        },
+        options: { responsive: true, maintainAspectRatio: false }
+      });
+
+      const chLabels = Object.keys(STATE.channel_risk || {});
+      const chVals = Object.values(STATE.channel_risk || {});
+      if (CHARTS.channel) CHARTS.channel.destroy();
+      CHARTS.channel = new Chart(document.getElementById('channelChart'), {
+        type: 'bar',
+        data: {
+          labels: chLabels.length ? chLabels : ['None'],
+          datasets: [{ label: 'Flagged', data: chVals.length ? chVals : [0], backgroundColor: '#f43f5e' }]
+        },
+        options: { responsive: true, maintainAspectRatio: false }
+      });
+    }
+
+    function fillPreset(kind) {
+      if (kind === 'safe') {
+        document.getElementById('form-amount').value = 320;
+        document.getElementById('form-method').value = 'UPI';
+        document.getElementById('form-counterparty').value = 'Starbucks India';
+        document.getElementById('form-cid').value = 'starbucks@icici';
+        document.getElementById('form-type').value = 'debit';
+        document.getElementById('form-new-device').checked = false;
+        document.getElementById('form-new-payee').checked = false;
+      } else {
+        document.getElementById('form-amount').value = 49500;
+        document.getElementById('form-method').value = 'UPI';
+        document.getElementById('form-counterparty').value = 'KYC Refund Verification';
+        document.getElementById('form-cid').value = 'kyc-verify@okaxis';
+        document.getElementById('form-type').value = 'debit';
+        document.getElementById('form-ts').value = '2026-12-03 02:15:00';
+        document.getElementById('form-new-device').checked = true;
+        document.getElementById('form-new-payee').checked = true;
+      }
+    }
+
+    async function submitManualTransaction(e) {
+      e.preventDefault();
+      const payload = {
+        amount: parseFloat(document.getElementById('form-amount').value),
+        payment_method: document.getElementById('form-method').value,
+        counterparty: document.getElementById('form-counterparty').value,
+        counterparty_id: document.getElementById('form-cid').value,
+        transaction_type: document.getElementById('form-type').value,
+        timestamp: document.getElementById('form-ts').value,
+        is_new_device: document.getElementById('form-new-device').checked,
+        is_new_payee: document.getElementById('form-new-payee').checked
+      };
+      const res = await authFetch('/api/transactions/analyze', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      const data = await res.json();
+      const t = data.transaction;
+      const box = document.getElementById('manual-result-box');
+      box.classList.remove('hidden');
+      box.innerHTML = `
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-mono text-slate-400">${t.transaction_id}</span>
+          <span class="text-sm font-mono font-bold ${t.risk_tier === 'HIGH' ? 'text-rose-400' : t.risk_tier === 'MEDIUM' ? 'text-amber-300' : 'text-emerald-400'}">Risk: ${t.risk_score}/100 (${t.risk_tier})</span>
+        </div>
+        <p class="text-xs text-slate-300">ML Probability: ${(t.ml_probability * 100).toFixed(2)}% • Action: <strong>${t.action_status}</strong></p>
+        <ul class="list-disc pl-4 text-xs text-slate-400">${t.reasons.map(r => `<li>${r}</li>`).join('')}</ul>
+      `;
+      showToast(`Analyzed ${t.transaction_id}: ${t.risk_score}/100 (${t.risk_tier})`, t.risk_tier === 'HIGH' ? 'danger' : 'success');
+      await refreshState();
+    }
+
+    let DROPPED_FILE = null;
+
+    function handleDragOver(e) {
+      e.preventDefault();
+      e.stopPropagation();
+      document.getElementById('drop-zone').classList.add('bg-cyan-500/10');
+    }
+
+    function handleDragLeave(e) {
+      e.preventDefault();
+      e.stopPropagation();
+      document.getElementById('drop-zone').classList.remove('bg-cyan-500/10');
+    }
+
+    function handleFileDrop(e) {
+      e.preventDefault();
+      e.stopPropagation();
+      document.getElementById('drop-zone').classList.remove('bg-cyan-500/10');
+      const files = e.dataTransfer?.files;
+      if (files && files.length) {
+        DROPPED_FILE = files[0];
+        showSelectedFile(files[0]);
+      }
+    }
+
+    function onFileSelected() {
+      const inp = document.getElementById('batch-file-input');
+      if (inp.files && inp.files.length) {
+        DROPPED_FILE = inp.files[0];
+        showSelectedFile(inp.files[0]);
+      }
+    }
+
+    function showSelectedFile(file) {
+      document.getElementById('selected-file-bar').classList.remove('hidden');
+      document.getElementById('selected-file-name').textContent = file.name;
+      const kb = (file.size / 1024).toFixed(1);
+      document.getElementById('selected-file-size').textContent = `${kb} KB • Ready to parse & score`;
+    }
+
+    function clearSelectedFile() {
+      DROPPED_FILE = null;
+      document.getElementById('batch-file-input').value = '';
+      document.getElementById('selected-file-bar').classList.add('hidden');
+    }
+
+    async function uploadBatchFile() {
+      const inp = document.getElementById('batch-file-input');
+      const file = DROPPED_FILE || (inp.files && inp.files[0]);
+      if (!file) {
+        showToast('Please drag & drop or select a CSV, Excel, or PDF file first.', 'danger');
+        return;
+      }
+
+      const btn = document.getElementById('upload-submit-btn');
+      const lbl = document.getElementById('upload-btn-label');
+      btn.disabled = true;
+      lbl.textContent = 'Parsing & Running 1-Call Groq AI...';
+
+      try {
+        const fd = new FormData();
+        fd.append('file', file);
+        const res = await authFetch('/api/transactions/upload', { method: 'POST', body: fd });
+        const data = await res.json();
+        const rep = data.parsing_report || {};
+        const ds = data.dataset_decisions_summary || {};
+        const patterns = (ds.detected_patterns || []).map(p => `<li>${p}</li>`).join('');
+        const box = document.getElementById('upload-report-box');
+        box.classList.remove('hidden');
+        box.innerHTML = `
+          <div class="flex items-center justify-between text-cyan-300 font-bold">
+            <span>Imported ${data.imported_count} transactions from ${data.filename}</span>
+            <span>Groq Calls: ${data.groq_calls_used || 0}</span>
+          </div>
+          <div class="text-slate-300">Detected: ${rep.total_records_detected} | Parsed: ${rep.successfully_parsed} | Review: ${rep.records_requiring_review} | Rejected: ${rep.records_rejected}</div>
+          ${ds.summary ? `<div class="text-emerald-300 pt-1 border-t">${ds.summary}</div>` : ''}
+          ${patterns ? `<ul class="list-disc pl-4 text-slate-300 space-y-0.5">${patterns}</ul>` : ''}
+        `;
+        showToast(`Uploaded ${data.filename}: ${data.imported_count} rows scored`, 'success');
+        await refreshState();
+      } finally {
+        btn.disabled = false;
+        lbl.textContent = 'Parse & Score Statement';
+      }
+    }
+
+    async function simulateLiveTransaction() {
+      await authFetch('/api/transactions/simulate?count=1', { method: 'POST' });
+      showToast('Simulated 1 incoming transaction', 'info');
+      await refreshState();
+    }
+
+    async function loadSampleBatch() {
+      await authFetch('/api/transactions/simulate?count=5', { method: 'POST' });
+      showToast('Loaded 5 simulated transactions', 'success');
+      await refreshState();
+    }
+
+    async function resolveAlert(txnId, resolution) {
+      await authFetch(`/api/alerts/${txnId}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ resolution })
+      });
+      showToast(`Transaction ${txnId} marked as ${resolution}`, resolution === 'SAFE' ? 'success' : 'danger');
+      await refreshState();
+    }
+
+    function appendMsg(containerId, sender, text) {
+      const box = document.getElementById(containerId);
+      const el = document.createElement('div');
+      el.className = sender === 'user'
+        ? 'ml-auto max-w-[85%] p-3 rounded-xl bg-cyan-500/20 border border-cyan-500/30 text-cyan-100'
+        : 'mr-auto max-w-[90%] p-3 rounded-xl bg-navy-950 border border-slate-800 text-slate-200 whitespace-pre-line';
+      el.textContent = text;
+      box.appendChild(el);
+      box.scrollTop = box.scrollHeight;
+    }
+
+    async function sendChatMessage(msg, targetContainer) {
+      appendMsg(targetContainer, 'user', msg);
+      const res = await authFetch('/api/chat', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ message: msg })
+      });
+      const data = await res.json();
+      appendMsg(targetContainer, 'bot', data.reply);
+    }
+
+    async function submitChat(e) {
+      e.preventDefault();
+      const inp = document.getElementById('chat-input');
+      const msg = inp.value.trim();
+      if (!msg) return;
+      inp.value = '';
+      await sendChatMessage(msg, 'chat-messages');
+    }
+
+    async function submitDrawerChat(e) {
+      e.preventDefault();
+      const inp = document.getElementById('drawer-input');
+      const msg = inp.value.trim();
+      if (!msg) return;
+      inp.value = '';
+      await sendChatMessage(msg, 'drawer-messages');
+    }
+
+    function fillMerchantPreset(kind) {
+      if (kind === 'safe') {
+        document.getElementById('mv-name').value = 'Swiggy';
+        document.getElementById('mv-cid').value = 'swiggy@axisbank';
+        document.getElementById('mv-amount').value = '485';
+        document.getElementById('mv-context').value = 'Food delivery checkout';
+      } else {
+        document.getElementById('mv-name').value = 'KYC Urgent Helpdesk';
+        document.getElementById('mv-cid').value = 'kyc-refund@okaxis';
+        document.getElementById('mv-amount').value = '49500';
+        document.getElementById('mv-context').value = 'Received collect request to verify KYC and unlock refund';
+      }
+    }
+
+    async function submitMerchantVerify(e) {
+      e.preventDefault();
+      const btn = document.getElementById('mv-submit-btn');
+      btn.disabled = true;
+      btn.textContent = 'Verifying...';
+      try {
+        const amtRaw = document.getElementById('mv-amount').value;
+        const payload = {
+          merchant_name: document.getElementById('mv-name').value.trim(),
+          counterparty_id: document.getElementById('mv-cid').value.trim(),
+          amount: amtRaw ? parseFloat(amtRaw) : null,
+          context: document.getElementById('mv-context').value.trim(),
+        };
+        const res = await authFetch('/api/merchants/verify', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          showToast(data.detail || 'Verification failed', 'danger');
+          return;
+        }
+        const badgeCls = data.verdict === 'VERIFIED'
+          ? 'bg-emerald-500/20 text-emerald-300'
+          : data.verdict === 'HIGH_RISK'
+          ? 'bg-rose-500/20 text-rose-300'
+          : 'bg-amber-500/20 text-amber-300';
+        const sig = data.local_signals || {};
+        document.getElementById('mv-result-box').innerHTML = `
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b">
+            <div>
+              <span class="px-2.5 py-1 font-mono font-bold border ${badgeCls}">${data.verdict} • Trust Score: ${data.trust_score}/100</span>
+            </div>
+            <span class="text-[11px] font-mono text-slate-400">Engine: ${data.decision_source} • Groq Calls: ${data.groq_calls_used}</span>
+          </div>
+          <p class="text-sm text-white font-medium">${data.summary || ''}</p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div class="p-3 bg-navy-950 border space-y-1.5">
+              <div class="font-semibold text-emerald-300">Green Flags</div>
+              <ul class="list-disc pl-4 text-slate-300 space-y-0.5">${(data.green_flags || []).length ? data.green_flags.map(x => `<li>${x}</li>`).join('') : '<li>None detected</li>'}</ul>
+            </div>
+            <div class="p-3 bg-navy-950 border space-y-1.5">
+              <div class="font-semibold text-rose-300">Red Flags</div>
+              <ul class="list-disc pl-4 text-slate-300 space-y-0.5">${(data.red_flags || []).length ? data.red_flags.map(x => `<li>${x}</li>`).join('') : '<li>None detected</li>'}</ul>
+            </div>
+          </div>
+          <div class="p-3 bg-navy-950 border text-slate-300 font-mono">
+            PSP Handle: ${sig.upi_psp_handle || 'N/A'} (${sig.recognized_psp_handle ? 'Recognized PSP' : 'Unverified/Non-UPI'}) • History Matches: ${sig.history_matches || 0} (Flagged: ${sig.history_flagged_count || 0})
+          </div>
+          <div class="p-3 bg-cyan-500/10 border text-cyan-200">
+            <strong>Recommendation:</strong> ${data.recommendation || ''}
+          </div>
+        `;
+        showToast(`Merchant verdict: ${data.verdict} (${data.trust_score}/100)`, data.verdict === 'HIGH_RISK' ? 'danger' : 'success');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Verify Merchant (1 Groq Call)';
+      }
+    }
+
+    function sendQuickPrompt(msg) {
+      switchTab('assistant');
+      sendChatMessage(msg, 'chat-messages');
+    }
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      lucide.createIcons();
+      if (!AUTH_TOKEN) {
+        await authFetch('/api/reset', { method: 'POST' });
+      }
+      await refreshState();
+      appendMsg('chat-messages', 'bot', 'Hello! I am FinGuard AI. Ask me why a transaction was flagged, about UPI scam patterns, or about our ML model performance.');
+      appendMsg('drawer-messages', 'bot', 'Ask me about any flagged transaction or UPI safety tip.');
+    });
+  </script>
+</body>
+</html>

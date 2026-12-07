@@ -1,0 +1,15 @@
+{
+  "source_files": [
+    "default.csv",
+    "bank_transactions_data_2.csv",
+    "gpay-statement-20250701-20250930_compress.pdf"
+  ],
+  "total_records_detected": 2678,
+  "successfully_parsed": 2678,
+  "records_requiring_review": 0,
+  "records_rejected": 0,
+  "failure_reasons": {},
+  "file_warnings": [],
+  "review_items": [],
+  "rejected_items": []
+}

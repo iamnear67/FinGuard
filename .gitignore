@@ -1,0 +1,15 @@
+# Secrets & API keys (NEVER commit)
+Groq API.txt
+*.key
+.env
+
+# Local database & caches
+finguard.db
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Large datasets (>100 MB GitHub limit) & personal statements
+DATA.CSV.csv
+output/standardized_DATA.CSV.csv
+gpay-statement-20250701-20250930_compress.pdf
