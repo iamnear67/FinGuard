@@ -1,7 +1,7 @@
 # FinGuard – Intelligent Financial Fraud Detection
 
 > **Hackathon Showcase Project (WIZ 12)**  
-> Built in a **1.5-hour hackathon** by **Prakhar Trikha** and **Sreyanshi Singh**.  
+> Built in a **1.5-hour hackathon** by **Prakhar Trikha** and **Sreyanshi Singh** (Github ID - https://github.com/pwoohoo).  
 > This repository is a **public, source-available showcase** for demonstration and non-commercial educational viewing only (see [LICENSE](./LICENSE)).
 
 ---
