@@ -7,7 +7,7 @@
 ---
 
 ## Overview
-**FinGuard** is an AI-powered financial fraud detection platform that ingests messy transaction statements (CSV, Excel, Google Pay PDFs), standardises them into a unified 12-column schema, scores every transaction from `0` to `100` for fraud risk, and detects cross-transaction scam patterns.
+**FinGuard** is an AI-powered financial fraud detection platform that ingests messy transaction statements (CSV, Excel, Google Pay PDFs), standardises them into a unified 12-column schema, scores every transaction from `0` to `100` for fraud risk, and detects scam patterns.
 
 ## Techniques, EDA & Models Used
 1. **Exploratory Data Analysis (EDA) (`result.txt`):**
@@ -15,7 +15,7 @@
    - Identified **100%** fraud concentration in `TRANSFER` (`0.7688%`) and `CASH_OUT` (`0.1840%`) channels, and **100%** targeting `C...` customer accounts (`0` targeting `M...` merchants).
    - Discovered a **~5.91x** higher median amount for fraud (`441,423.44` vs. `74,684.72`) and **98.05%** complete account-drain behavior (`newbalanceOrig == 0`).
 2. **Data Standardisation & Ingestion (`finguard_parser/`):**
-   - Multi-format parser supporting `.csv`, `.xlsx`/`.xls`, `.pdf` (including multi-page Google Pay statements), and `.txt` with conservative alias mapping and strict validation reporting.
+   - Multi-format parser supporting `.csv`, `.xlsx`/`.xls`, `.pdf` (including multi-page Google Pay statements), and `.txt` 
 3. **Feature Engineering (`finguard_ml.py`):**
    - Extracts **14 numeric & behavioral features** (`amount`, `log_amount`, `is_round_amount`, `is_high_amount`, direction flags, channel flags, and counterparty prefix flags).
 4. **Machine Learning Classifier (`train_model.py`):**
